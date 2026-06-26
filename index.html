@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Directorio</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<img src="logo.png" alt="logo" width="300px">
+<h1>Directorio</h1>
+
+<form id="formulario">
+<b>
+    <h2>Datos de agencia</h2>
+    <input type="text" id="agencia" placeholder="Agencia" required> 
+
+    <input type="text" id="direccion" placeholder="Dirección" required>
+
+    <input type="text" id="region" placeholder="Región" required>
+
+    <input type="text" id="bodega" placeholder="Bodega" required>
+
+    <h2>Datos de bodeguero</h2>
+    <input type="text" id="encargado" placeholder="Encargado" required>
+    
+    <input type="text" id="telefono" placeholder="Teléfono" required>
+
+    <input type="email" id="correo" placeholder="Correo"required>
+
+    <h2>Datos gerenciales</h2>
+    <input type="text" id="gerenteo" placeholder="Gerente de operaciones" required>
+   
+    <input type="text" id="telefono2" placeholder="Teléfono" required>
+
+    <input type="text" id="gerenter" placeholder="Gerente regional" required>
+
+    <input type="text" id="telefono3" placeholder="Teléfono" required>
+</b>
+    <br><br>
+
+    <button type="submit">
+        Guardar
+    </button>
+
+</form>
+
+<br><br>
+
+<div class="registros">
+<h2>Registros</h2>
+</div>
+<div class="boton">
+<form id="formulario-busqueda">
+    <input type="search" id="campo-busqueda" placeholder="Buscar">
+</form>
+</div>
+<table>
+    <thead>
+        <tr>
+            <th>Agencia</th>
+            <th>Dirección</th>
+            <th>Región</th>
+            <th>Bodega</th>
+            <th>Encargado</th>
+            <th>Teléfono</th>
+            <th>Correo</th>
+            <th>Gerente de operaciones</th>
+            <th>Teléfono</th>
+            <th>Gerente regional</th>
+            <th>Teléfono</th>
+            <th></th>
+        </tr>
+    </thead>
+ <tbody id="tablaDatos"></tbody>
+   
+</table>
+
+<script>
+// 1. MODIFICACIÓN: Evento de búsqueda en tiempo real
+const campoBusqueda = document.getElementById('campo-busqueda');
+
+campoBusqueda.addEventListener('input', (evento) => {
+    const consulta = evento.target.value.toLowerCase().trim();
+    const datos = JSON.parse(localStorage.getItem("directorio")) || [];
+    
+    // Si la barra está vacía, muestra todo. Si tiene texto, filtra.
+    if (consulta === "") {
+        mostrarDatos(datos);
+    } else {
+        const datosFiltrados = datos.filter(fila => {
+            // Puedes añadir o quitar campos aquí utilizando el operador || (O)
+            return fila.agencia.toLowerCase().includes(consulta) || 
+                   fila.region.toLowerCase().includes(consulta) ||
+                   fila.encargado.toLowerCase().includes(consulta) ||
+                   fila.bodega.toLowerCase().includes(consulta);
+        });
+        
+        mostrarDatos(datosFiltrados);
+    }
+});
+
+// 2. MODIFICACIÓN: La función ahora recibe los datos a pintar (por defecto carga todos)
+function mostrarDatos(datosAMostrar = null) {
+    const tabla = document.getElementById("tablaDatos");
+    tabla.innerHTML = "";
+
+    // Si no pasamos ningún filtro, extrae la lista completa del localStorage
+    const datos = datosAMostrar || JSON.parse(localStorage.getItem("directorio")) || [];
+
+    datos.forEach((fila, indice) => {
+        tabla.innerHTML += `
+            <tr>
+                <td>${fila.agencia}</td>
+                <td>${fila.direccion}</td>
+                <td>${fila.region}</td>
+                <td>${fila.bodega}</td>
+                <td>${fila.encargado}</td>
+                <td>${fila.telefono}</td>
+                <td>${fila.correo}</td>
+                <td>${fila.gerenteo}</td>
+                <td>${fila.telefono2}</td>
+                <td>${fila.gerenter}</td>
+                <td>${fila.telefono3}</td>
+                <td>
+                    <button onclick="editarRegistro(${indice})">Editar</button>
+                    <button onclick="eliminarRegistro(${indice})">Eliminar</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+// 3. EVENTO DE GUARDAR (Se mantiene igual, solo limpiamos la barra de búsqueda al guardar)
+document.getElementById("formulario").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const registro = {
+        agencia: document.getElementById("agencia").value,
+        direccion: document.getElementById("direccion").value,
+        region: document.getElementById("region").value,
+        bodega: document.getElementById("bodega").value,
+        encargado: document.getElementById("encargado").value,
+        telefono: document.getElementById("telefono").value,
+        correo: document.getElementById("correo").value,
+        gerenteo: document.getElementById("gerenteo").value,
+        telefono2: document.getElementById("telefono2").value,
+        gerenter: document.getElementById("gerenter").value,
+        telefono3: document.getElementById("telefono3").value
+    };
+
+    let datos = JSON.parse(localStorage.getItem("directorio")) || [];
+    datos.push(registro);
+    localStorage.setItem("directorio", JSON.stringify(datos));
+
+    document.getElementById("formulario").reset();
+    campoBusqueda.value = ""; // Limpia el campo de búsqueda al añadir un nuevo registro
+    mostrarDatos();
+    alert("Registro guardado correctamente.");
+});
+
+// 4. ELIMINAR REGISTRO (Se mantiene igual)
+function eliminarRegistro(indice) {
+    if (confirm("¿Desea eliminar este registro?")) {
+        let datos = JSON.parse(localStorage.getItem("directorio")) || [];
+        datos.splice(indice, 1);
+        localStorage.setItem("directorio", JSON.stringify(datos));
+        campoBusqueda.value = ""; // Resetea el buscador
+        mostrarDatos();
+    }
+}
+
+// 5. EDITAR REGISTRO (Se mantiene igual)
+function editarRegistro(indice) {
+    let datos = JSON.parse(localStorage.getItem("directorio")) || [];
+    let registro = datos[indice];
+
+    document.getElementById("agencia").value = registro.agencia;
+    document.getElementById("direccion").value = registro.direccion;
+    document.getElementById("region").value = registro.region;
+    document.getElementById("bodega").value = registro.bodega;
+    document.getElementById("encargado").value = registro.encargado;
+    document.getElementById("telefono").value = registro.telefono;
+    document.getElementById("correo").value = registro.correo;
+    document.getElementById("gerenteo").value = registro.gerenteo;
+    document.getElementById("telefono2").value = registro.telefono2;
+    document.getElementById("gerenter").value = registro.gerenter;
+    document.getElementById("telefono3").value = registro.telefono3;
+
+    datos.splice(indice, 1);
+    localStorage.setItem("directorio", JSON.stringify(datos));
+    campoBusqueda.value = ""; // Resetea el buscador
+    mostrarDatos();
+    alert("Modifique los datos y presione Guardar.");
+}
+
+// Carga inicial
+mostrarDatos();
+</script>
+
+</body>
+</html>
